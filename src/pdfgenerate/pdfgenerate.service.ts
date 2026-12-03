@@ -185,196 +185,395 @@ export class PdfgenerateService {
     }
 
     async generatePageOne(doc, data: Record<any, any>) {
-        const baseAmt = Number(data.base_amt)
-        const taxAmt = Number(data.tax_amt)
-        const pphRate = Number(data.pph_rate)
-        const taxRate = Number(data.tax_rate)
-        const allocAmt = Number(data.alloc_amt)
-        const withAlloc = data.withAlloc
-        const formattedBaseAmt = baseAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const formattedTaxAmt = taxAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const formattedTaxRate = taxRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const formattedPphRate = pphRate.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const formattedAllocAmt = allocAmt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const baseAmt = Number(data.base_amt);
+        const taxAmt = Number(data.tax_amt);
+        const pphRate = Number(data.pph_rate);
+        const taxRate = Number(data.tax_rate);
+        const allocAmt = Number(data.alloc_amt);
+        const withAlloc = data.withAlloc;
+
+        const formattedBaseAmt = baseAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        const formattedTaxAmt = taxAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        const formattedTaxRate = taxRate.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        const formattedPphRate = pphRate.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        const formattedAllocAmt = allocAmt.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
         const descsInfo = String(data.descs_info ?? '')
             .replace(/\r\n/g, '\n')
             .replace(/\r/g, '\n')
             .trim();
 
-        //header kiri
-        const rootFolder = path.resolve(__dirname, '..', '..', process.env.ROOT_PDF_FOLDER)
+        // HEADER KIRI
+        const rootFolder = path.resolve(__dirname, '..', '..', process.env.ROOT_PDF_FOLDER);
         const imagePath = path.resolve(__dirname, '../../public/images/first-jakarta-logo.png');
+
         doc.image(`${imagePath}`, 15, 25, { width: 40, height: 45 })
             .fontSize(12)
-            .font('Times-Bold').text("PT FIRST JAKARTA INTERNATIONAL", 60, 32)
-            .fontSize(8).font('Times-Roman')
+            .font('Times-Bold')
+            .text("PT FIRST JAKARTA INTERNATIONAL", 60, 32)
+            .fontSize(8)
+            .font('Times-Roman')
             .text("Indonesia Stock Exchange Building Tower 2, 30th floor, SCBD", 60, 46)
             .text("Jl. Jend. Sudirman Kav. 52-53 Jakarta 12190", 60, 54)
-            .text("Tel. (021) 515 1515 (Hunting) Fax : (021) 515 3008", 60, 62)
+            .text("Tel. (021) 515 1515 (Hunting) Fax : (021) 515 3008", 60, 62);
 
-        //header tengah
+        // HEADER TENGAH
         const cushmanPath = path.resolve(__dirname, '../../public/images/cushman-and-wakefield-logo.png');
+
         doc.image(cushmanPath, 280, 44, { width: 100, heigth: 30 })
             .fontSize(5)
-            .text('Property Management', 280, 35, { width: 100, align: 'center' })
+            .text('Property Management', 280, 35, { width: 100, align: 'center' });
 
-        //header kanan
-        doc.roundedRect(385, 32, 200, 80, 20).stroke()
-        doc.font('Times-Roman').fontSize(9)
+        // HEADER KANAN
+        doc.roundedRect(385, 32, 200, 80, 20).stroke();
+
+        doc.font('Times-Roman')
+            .fontSize(9)
             .text('TO :', 395, 40)
             .text(data.debtor_name, { width: 190 })
             .text(data.address1, { width: 190 })
-            //.moveDown()
             .text(data.address2, { width: 190 })
-            //.moveDown()
-            .text(`${data.address3} ${data.post_cd}`, { width: 190 })
+            .text(`${data.address3} ${data.post_cd}`, { width: 190 });
 
-        doc.font('Times-Bold').fontSize(18).text('DEBIT / CREDIT NOTE', 165, 140)
+        doc.font('Times-Bold')
+            .fontSize(18)
+            .text('DEBIT / CREDIT NOTE', 165, 140);
 
-        //header table kanan atas
-        doc.fontSize(12).font('Times-Bold')
+        // HEADER TABLE KANAN ATAS
+        doc.fontSize(12)
+            .font('Times-Bold')
             .text('D/C Note Date', 395, 155)
-            .text(':', 493, 155)
+            .text(':', 493, 155);
 
-        //table kanan atas
-        doc.rect(385, 170, 110, 25).stroke()
-        doc.rect(495, 170, 80, 25).stroke()
-        doc.rect(385, 195, 110, 25).stroke()
-        doc.rect(495, 195, 80, 25).stroke()
+        // TABLE KANAN ATAS
+        doc.rect(385, 170, 110, 25).stroke();
+        doc.rect(495, 170, 80, 25).stroke();
+        doc.rect(385, 195, 110, 25).stroke();
+        doc.rect(495, 195, 80, 25).stroke();
 
-
-        //isi table kanan atas
-        doc.fontSize(11).font('Times-Bold')
+        doc.fontSize(11)
+            .font('Times-Bold')
             .text('D/C Note No. ', 395, 180)
-            .text('Payment Due Date ', 395, 204)
+            .text('Payment Due Date ', 395, 204);
 
-        const docDate = moment(data.doc_date).format('DD/MM/YYYY')
-        const dueDate = moment(data.due_date).format('DD/MM/YYYY')
-        doc.fontSize(11).font('Times-Roman')
+        const docDate = moment(data.doc_date).format('DD/MM/YYYY');
+        const dueDate = moment(data.due_date).format('DD/MM/YYYY');
+
+        doc.fontSize(11)
+            .font('Times-Roman')
             .text(docDate, 495, 155, { width: 80, align: 'center' })
             .text(data.doc_no, 495, 180, { width: 80, align: 'center' })
-            .text(dueDate, 495, 204, { width: 80, align: 'center' })
+            .text(dueDate, 495, 204, { width: 80, align: 'center' });
 
+        // =========================================================
+        // TABLE DESCRIPTION - DYNAMIC HEIGHT
+        // =========================================================
 
-        let tableYStart = 245
+        let tableYStart = 245;
+        const originalTableYStart = tableYStart;
 
-        //table tengah
-        doc.fontSize(11).text('We debit/credit your account as follow : ', 30, 220)
-        // console.log(doc.getTextWidth('We debit/')) 
-        // const xPosition = 30 + doc.getTextWidth('We debit/')
-        // const yPosition = 220; 
+        doc.fontSize(11)
+            .text('We debit/credit your account as follow : ', 30, 220);
 
         doc.text('xxxxx', 72, 220);
-        doc.rect(425, 235, 150, 270).stroke()
-        doc.rect(25, 265, 550, 200).stroke()
-        doc.rect(25, 235, 550, 270).stroke()
 
-        const startDate = moment(data.start_date).format('DD/MM/YYYY')
-        const endDate = moment(data.end_date).format('DD/MM/YYYY')
-        doc.fontSize(12).font('Times-Bold')
-            .text('DESCRIPTION', 25, tableYStart, { width: 400, align: 'center' })
-            .text('AMOUNT', 425, tableYStart, { width: 150, align: 'center' })
-        if (data.type == "manual") {
-            doc.font('Times-Roman')
-        }
-        doc.text(data.descs, 35, tableYStart + 35)
-        doc.font('Times-Roman')
-        doc.text(data.currency_cd, 435, tableYStart + 35, { width: 130, align: 'left' })
-            .text(formattedBaseAmt, 435, tableYStart + 35, { width: 130, align: 'right' })
-        if (data.trx_type !== '1402' && data.descs_lot !== undefined) {
-            console.log("descs_lot : " + data.descs_lot)
-            console.log("trx_type : " + data.trx_type)
-            doc.text(`Unit Number : ${data.descs_lot}`, 35, tableYStart + 50)
-        }
-        tableYStart += 15
-        doc.text(`Period : ${data.line1}`, 35, tableYStart + 50)
-        if (data.descs_info !== undefined && data.descs_info !== null) {
-            //tableYStart += 15
-            doc.text(`${descsInfo}`, 35, tableYStart + 65, {
-                width: 380,
+        // Batas kolom DESCRIPTION:
+        // X = 35 sampai X = 415
+        // Garis pemisah DESCRIPTION dan AMOUNT berada di X = 425
+        const descriptionX = 35;
+        const descriptionWidth = 380;
+
+        let descriptionY = originalTableYStart + 35;
+        let descriptionBottom = descriptionY;
+
+        // Simpan teks beserta posisi dan font-nya.
+        // Tinggi teks dihitung sebelum menggambar tabel.
+        const descriptionRows: {
+            text: string;
+            y: number;
+            font: string;
+        }[] = [];
+
+        const addDescriptionRow = (value: any, fontName: string) => {
+            const text = String(value ?? '');
+            const options = {
+                width: descriptionWidth
+            };
+
+            doc.font(fontName).fontSize(12);
+
+            const textHeight = doc.heightOfString(text, options);
+
+            descriptionRows.push({
+                text,
+                y: descriptionY,
+                font: fontName
             });
+
+            descriptionBottom = Math.max(
+                descriptionBottom,
+                descriptionY + textHeight
+            );
+
+            // Minimal jarak antarbaris tetap 15 pt.
+            // Kalau teks lebih dari satu baris, jaraknya mengikuti tinggi teks.
+            descriptionY += Math.max(15, textHeight + 2);
+        };
+
+        // DESCRIPTION
+        const descFont = data.type === 'manual'
+            ? 'Times-Roman'
+            : 'Times-Bold';
+
+        addDescriptionRow(data.descs, descFont);
+
+        // UNIT NUMBER
+        if (data.trx_type !== '1402' && data.descs_lot !== undefined) {
+            const unitNumberText = `Unit Number : ${data.descs_lot}`;
+
+            addDescriptionRow(unitNumberText, 'Times-Roman');
+        } else {
+            // Tetap sisakan jarak seperti layout sebelumnya
+            descriptionY += 15;
         }
 
+        // PERIOD
+        addDescriptionRow(`Period : ${data.line1}`, 'Times-Roman');
 
-        tableYStart -= 15
+        // DESCRIPTION INFO
+        if (data.descs_info !== undefined && data.descs_info !== null) {
+            addDescriptionRow(descsInfo, 'Times-Roman');
+        }
+
+        // Posisi VAT normalnya berada di tableYStart + 150.
+        // Kalau DESCRIPTION terlalu panjang, VAT dan seluruh bagian
+        // di bawahnya akan otomatis turun.
+        const originalLowerSectionY = originalTableYStart + 150;
+
+        const layoutShiftY = Math.max(
+            0,
+            descriptionBottom + 10 - originalLowerSectionY
+        );
+
+        // Semua posisi elemen bagian bawah menggunakan posisi baru.
+        tableYStart = originalTableYStart + layoutShiftY;
+
+        // TABLE BORDER
+        // Tinggi kotak bertambah mengikuti panjang DESCRIPTION.
+        doc.rect(425, 235, 150, 270 + layoutShiftY).stroke();
+        doc.rect(25, 265, 550, 200 + layoutShiftY).stroke();
+        doc.rect(25, 235, 550, 270 + layoutShiftY).stroke();
+
+        // TABLE HEADER
+        doc.fontSize(12)
+            .font('Times-Bold')
+            .text('DESCRIPTION', 25, originalTableYStart, {
+                width: 400,
+                align: 'center'
+            })
+            .text('AMOUNT', 425, originalTableYStart, {
+                width: 150,
+                align: 'center'
+            });
+
+        // RENDER DESCRIPTION, UNIT NUMBER, PERIOD, DAN DESCRIPTION INFO
+        for (const row of descriptionRows) {
+            doc.font(row.font)
+                .fontSize(12)
+                .text(row.text, descriptionX, row.y, {
+                    width: descriptionWidth
+                });
+        }
+
+        // AMOUNT
+        doc.font('Times-Roman')
+            .text(data.currency_cd, 435, originalTableYStart + 35, {
+                width: 130,
+                align: 'left'
+            })
+            .text(formattedBaseAmt, 435, originalTableYStart + 35, {
+                width: 130,
+                align: 'right'
+            });
+
+        // =========================================================
+        // BAGIAN BAWAH TABLE
+        // Semua Y di bawah ini otomatis mengikuti layoutShiftY.
+        // =========================================================
+
         if (taxRate > 0) {
-            doc
-                .text(`VAT`, 35, tableYStart + 150)
-                .text(data.currency_cd, 435, tableYStart + 150, { width: 130, align: 'left' })
-                .text((formattedTaxAmt), 435, tableYStart + 150, { width: 130, align: 'right' })
+            doc.text('VAT', 35, tableYStart + 150)
+                .text(data.currency_cd, 435, tableYStart + 150, {
+                    width: 130,
+                    align: 'left'
+                })
+                .text(formattedTaxAmt, 435, tableYStart + 150, {
+                    width: 130,
+                    align: 'right'
+                });
         }
 
+        // PPH tetap pada posisi awalnya.
         if (pphRate > 0) {
-            doc.text(`PPH ${formattedPphRate}%`, 350, tableYStart + 35)
+            doc.text(`PPH ${formattedPphRate}%`, 350, originalTableYStart + 35);
         }
-        console.log("with alloc", withAlloc)
-        console.log("aloc amt", allocAmt)
-        let minusAllocAmt = 0
-        if ((Number(allocAmt) > 0 && (withAlloc == 'd' || withAlloc == 'y'))) {
+
+        console.log("with alloc", withAlloc);
+        console.log("aloc amt", allocAmt);
+
+        let minusAllocAmt = 0;
+
+        if (Number(allocAmt) > 0 && (withAlloc == 'd' || withAlloc == 'y')) {
             doc.fontSize(12)
-                .text(data.currency_cd, 435, tableYStart + 180, { width: 130, align: 'left' })
-                .text(`(${formattedAllocAmt})`, 435, tableYStart + 180, { width: 130, align: 'right' })
-                //.fontSize(14)
-                .text('Less Over Payment/Refund Secr.Deposit/Other', 35, tableYStart + 180)
-            minusAllocAmt = allocAmt
+                .text(data.currency_cd, 435, tableYStart + 180, {
+                    width: 130,
+                    align: 'left'
+                })
+                .text(`(${formattedAllocAmt})`, 435, tableYStart + 180, {
+                    width: 130,
+                    align: 'right'
+                })
+                .text('Less Over Payment/Refund Secr.Deposit/Other', 35, tableYStart + 180);
+
+            minusAllocAmt = allocAmt;
         }
+
         doc.fontSize(9)
-            .text('Any objection to this invoice should be submitted within 7 days after the date of the invoice received', 35, tableYStart + 200)
-            .text('(Pengajuan keberatan terhadap invoice ini dilakukan paling lambat 7 hari sejak tanggal invoice diterima)', 35, tableYStart + 210)
+            .text(
+                'Any objection to this invoice should be submitted within 7 days after the date of the invoice received',
+                35,
+                tableYStart + 200
+            )
+            .text(
+                '(Pengajuan keberatan terhadap invoice ini dilakukan paling lambat 7 hari sejak tanggal invoice diterima)',
+                35,
+                tableYStart + 210
+            );
 
-        console.log(baseAmt, taxAmt, minusAllocAmt)
-        const total = Math.round((baseAmt + taxAmt - minusAllocAmt) * 100) / 100
-        const formattedTotal = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        console.log(baseAmt, taxAmt, minusAllocAmt);
 
+        const total = Math.round((baseAmt + taxAmt - minusAllocAmt) * 100) / 100;
 
-        doc.font('Times-Bold').fontSize(12)
-            .text('Total', 35, tableYStart + 240, { width: 380, align: 'right' })
-            .text(data.currency_cd, 435, tableYStart + 240, { width: 130, align: 'left' })
-            .text(formattedTotal, 435, tableYStart + 240, { width: 130, align: 'right' })
+        const formattedTotal = total.toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+        doc.font('Times-Bold')
+            .fontSize(12)
+            .text('Total', 35, tableYStart + 240, {
+                width: 380,
+                align: 'right'
+            })
+            .text(data.currency_cd, 435, tableYStart + 240, {
+                width: 130,
+                align: 'left'
+            })
+            .text(formattedTotal, 435, tableYStart + 240, {
+                width: 130,
+                align: 'right'
+            });
 
         doc.fontSize(11)
             .text('In Words', 35, tableYStart + 265)
             .text(':', 200, tableYStart + 265)
             .text('PAYMENT INSTRUCTION', 35, tableYStart + 290)
-            .text(':', 200, tableYStart + 290)
-        console.log("total : " + total)
+            .text(':', 200, tableYStart + 290);
+
+        console.log("total : " + total);
+
         if (data.currency_cd == "RP") {
-            doc.fontSize(10).text(`Indonesian Rupiah ${this.numberToWords(total)} only`, 210, tableYStart + 265, { width: 340 })
+            doc.fontSize(10).text(
+                `Indonesian Rupiah ${this.numberToWords(total)} only`,
+                210,
+                tableYStart + 265,
+                { width: 340 }
+            );
+        } else if (data.currency_cd == "USD") {
+            doc.fontSize(10).text(
+                `United States Dollar ${this.numberToWords(total)} only`,
+                210,
+                tableYStart + 265,
+                { width: 340 }
+            );
         }
-        else if (data.currency_cd == "USD") {
-            doc.fontSize(10).text(`United States Dollar ${this.numberToWords(total)} only`, 210, tableYStart + 265, { width: 340 })
-        }
-        tableYStart += 10
-        doc.fontSize(9).font('Times-Roman')
-            .text('- Payment should be made to the form of the crossed cheque (Giro) payable to', 35, tableYStart + 295)
+
+        tableYStart += 10;
+
+        doc.fontSize(9)
+            .font('Times-Roman')
+            .text(
+                '- Payment should be made to the form of the crossed cheque (Giro) payable to',
+                35,
+                tableYStart + 295
+            )
             .text('or transfer to our acount : ', 39, tableYStart + 305)
-            // .text('- Please attach the PAYMENT ADVICE SLIP together with your payment and sent to the Building Management Office', 35, tableYStart + 330)
             .text('- Receipt will be given after payment', 35, tableYStart + 340)
-            .fontSize(10).font('Times-Bold')
+            .fontSize(10)
+            .font('Times-Bold')
             .text('PT. First Jakarta International', 325, tableYStart + 295)
-            .text(`- ${data.bank_name_rp}   ${data.account_rp}`, 140, tableYStart + 305)
-            .text(`- ${data.bank_name_usd}   ${data.account_usd}`, 140, tableYStart + 318)
-            // .text(`${data.account_rp}`, 350, tableYStart + 305)
-            // .text(`${data.account_usd}`, 350, tableYStart + 318)
-            .fontSize(11).font('Times-Roman')
-            .text('Authorized officer', 460, tableYStart + 280, { width: 110, align: 'center' })
-        if (baseAmt + taxAmt >= 5000000 || (data.currency_cd == "USD" && baseAmt + taxAmt >= 300)) {
+            .text(
+                `- ${data.bank_name_rp}   ${data.account_rp}`,
+                140,
+                tableYStart + 305
+            )
+            .text(
+                `- ${data.bank_name_usd}   ${data.account_usd}`,
+                140,
+                tableYStart + 318
+            )
+            .fontSize(11)
+            .font('Times-Roman')
+            .text('Authorized officer', 460, tableYStart + 280, {
+                width: 110,
+                align: 'center'
+            });
+
+        if (
+            baseAmt + taxAmt >= 5000000 ||
+            (data.currency_cd == "USD" && baseAmt + taxAmt >= 300)
+        ) {
             doc.fillColor('white')
-            doc.text('E-meterai', 460, tableYStart + 320, { width: 110, align: 'center' })
+                .text('E-meterai', 460, tableYStart + 320, {
+                    width: 110,
+                    align: 'center'
+                });
         }
+
         doc.font('Times-Bold')
             .fillColor('black')
-            .text(data.signature, 460, tableYStart + 380, { width: 110, align: 'center' })
-        // .text(data.signature, 380, tableYStart + 380, { width: 180, align: 'right' })
+            .text(data.signature, 460, tableYStart + 380, {
+                width: 110,
+                align: 'center'
+            });
 
         doc.fontSize(8)
             .text('Disclaimer : ', 225, tableYStart + 400)
             .font('Times-Italic')
-            .text('This document does not need to be signed', 270, tableYStart + 400)
-            .text(`${data.formid}`, 0, 800, { width: 550, align: 'right' })
-
-
-
+            .text(
+                'This document does not need to be signed',
+                270,
+                tableYStart + 400
+            )
+            .text(`${data.formid}`, 0, 800, {
+                width: 550,
+                align: 'right'
+            });
     }
     async generatePdfManual(data: Record<any, any>) {
         const doc = new PDFDocument({
