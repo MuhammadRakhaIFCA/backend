@@ -211,7 +211,7 @@ export class PeruriService {
         entity_cd: approved_file[0].entity_cd,
         debtor_acct: approved_file[0].debtor_acct,
         invoice_tipe: approved_file[0].invoice_tipe,
-        //process_id: approved_file[0].process_id
+        process_id: approved_file[0].process_id
       }
 
       if (file_type === 'receipt') {
@@ -282,7 +282,7 @@ export class PeruriService {
         entity_cd: approved_file[0].entity_cd,
         debtor_acct: approved_file[0].debtor_acct,
         invoice_tipe: approved_file[0].invoice_tipe,
-        //process_id: approved_file[0].process_id
+        process_id: approved_file[0].process_id
       }
 
       if (file_type === 'receipt') {
@@ -446,7 +446,7 @@ export class PeruriService {
         entity_cd: approved_file[0].entity_cd,
         debtor_acct: approved_file[0].debtor_acct,
         invoice_tipe: approved_file[0].invoice_tipe,
-        //process_id: approved_file[0].process_id
+        process_id: approved_file[0].process_id
       }
 
       if (file_type === 'receipt') {
@@ -483,7 +483,7 @@ export class PeruriService {
       entity_cd: approved_file[0].entity_cd,
       debtor_acct: approved_file[0].debtor_acct,
       invoice_tipe: approved_file[0].invoice_tipe,
-      // process_id: approved_file[0].process_id
+      process_id: approved_file[0].process_id
     }
 
     if (file_type === 'receipt') {
@@ -510,7 +510,134 @@ export class PeruriService {
       ],
     };
   }
+  async checkSaldoPemungut() {
+    const mode = process.env.NEST_PUBLIC_ENV_MODE;
 
+    const baseUrl =
+      mode === 'production'
+        ? 'https://backendservice.e-meterai.co.id'
+        : 'https://backendservicestg.e-meterai.co.id';
+
+    // 1. Login ke Peruri untuk mendapatkan token & idLoc pemungut
+    const loginBody = {
+      user: process.env.PERURI_ACCOUNT,
+      password: process.env.PERURI_PASSWORD,
+    };
+
+    let loginData;
+    try {
+      loginData = await firstValueFrom(
+        this.httpService.post(`${baseUrl}/api/users/login`, loginBody),
+      );
+    } catch (error) {
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: 'peruri login failed',
+        data: [error?.response?.data || error.message],
+      });
+    }
+
+    const token = loginData.data?.token;
+    console.log(loginData.data)
+    const locationOther: Array<any> =
+      loginData.data?.result?.userdetails?.locationother || [];
+
+    // 2. Ambil idLoc dengan description "pemungut"
+    const pemungutLoc = locationOther.find(
+      (loc) => loc.description?.toLowerCase() === 'pemungut',
+    );
+
+    if (!pemungutLoc?.id) {
+      throw new NotFoundException({
+        statusCode: 404,
+        message: 'idLoc pemungut tidak ditemukan pada response login',
+        data: loginData.data,
+      });
+    }
+
+    // 3. Hit API Check Saldo Pemungut
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      'csrf-token': token,
+    };
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.get(`${baseUrl}/api/chanel/stamp/ext`, {
+          headers,
+          params: {
+            idLoc: pemungutLoc.id,
+            db: true,
+          },
+        }),
+      );
+
+      return {
+        statusCode: 200,
+        message: 'check saldo pemungut successful',
+        data: response.data,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException({
+        statusCode: 500,
+        message: 'failed to check saldo pemungut',
+        data: [error?.response?.data || error.message],
+      });
+    }
+  }
+  async checkSaldoPos() {
+    const mode = process.env.NEST_PUBLIC_ENV_MODE;
+
+    const baseUrl =
+      mode === 'production'
+        ? 'https://backendservice.e-meterai.co.id'
+        : 'https://backendservicestg.e-meterai.co.id';
+
+    // 1. Login ke Peruri untuk mendapatkan token
+    const loginBody = {
+      user: process.env.PERURI_ACCOUNT,
+      password: process.env.PERURI_PASSWORD,
+    };
+
+    let loginData;
+    try {
+      loginData = await firstValueFrom(
+        this.httpService.post(`${baseUrl}/api/users/login`, loginBody),
+      );
+    } catch (error) {
+      throw new UnauthorizedException({
+        statusCode: 401,
+        message: 'peruri login failed',
+        data: [error?.response?.data || error.message],
+      });
+    }
+
+    const token = loginData.data?.token;
+
+    // 2. Hit API Check Saldo POS (POST tanpa body)
+    const headers = {
+      Authorization: `Bearer ${token}`,
+      'csrf-token': token,
+    };
+
+    try {
+      const response = await firstValueFrom(
+        this.httpService.post(`${baseUrl}/function/saldopos`, {}, { headers }),
+      );
+
+      return {
+        statusCode: 200,
+        message: 'check saldo POS successful',
+        data: response.data,
+      };
+    } catch (error) {
+      throw new InternalServerErrorException({
+        statusCode: 500,
+        message: 'failed to check saldo POS',
+        data: [error?.response?.data || error.message],
+      });
+    }
+  }
   async noStampOr(doc_no: string) {
     try {
       const result = await this.fjiDatabase.$executeRawUnsafe(`
@@ -592,6 +719,7 @@ export class PeruriService {
         AND entity_cd = ${entity_cd}
         AND debtor_acct = ${debtor_acct}
         AND invoice_tipe = ${invoice_tipe}
+        AND process_id = ${process_id}
         `)
     } catch (error) {
       console.log(error)
@@ -622,6 +750,7 @@ export class PeruriService {
         AND entity_cd = ${entity_cd}
         AND debtor_acct = ${debtor_acct}
         AND invoice_tipe = ${invoice_tipe}
+        AND process_id = ${process_id}
         `)
     } catch (error) {
       console.log(error)
@@ -758,12 +887,12 @@ export class PeruriService {
       const saldo: Array<any> = await this.fjiDatabase.$queryRawUnsafe(`
         SELECT top(1) saldo, qty FROM mgr.peruri_stamp_balance
         WHERE company_cd = '${company_cd}'
-        AND type_topup = '${type_topup}'
         ORDER BY audit_date desc
         `)
       const transaction: Array<any> = await this.fjiDatabase.$queryRawUnsafe(`
         SELECT * FROM mgr.finpay_transaction
         WHERE order_id = '${transaction_number}'
+        AND type_topup = '${type_topup}'
         AND company_cd = '${company_cd}'
         `)
       if (!transaction || transaction.length === 0) {
