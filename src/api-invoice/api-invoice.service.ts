@@ -342,7 +342,8 @@ export class ApiInvoiceService {
       WHERE doc_no = '${doc_no}'
       AND send_status = 'R'
       `)
-    const revision_count = Number(count[0].count) - Number(resendCount[0].count)
+    // const revision_count = Number(count[0].count) - Number(resendCount[0].count)
+    const revision_count = Number(count[0].count)
     console.log(count)
     console.log("revision count : " + revision_count)
     if (result.length === 0) {
