@@ -148,6 +148,7 @@ export class PeruriService {
           entity_cd: approved_file[0].entity_cd,
           debtor_acct: approved_file[0].debtor_acct,
           invoice_tipe: approved_file[0].invoice_tipe,
+          process_id: approved_file[0].process_id
         }
   
         if (file_type === 'receipt') {

@@ -896,13 +896,14 @@ export class PdfgenerateService {
         }
 
     }
-    async generateReferenceW(doc_no: string, debtor_acct: string, doc_date: Date, filenames2: string) {
+    async generateReferenceW(doc_no: string, debtor_acct: string, doc_date: Date, read_date: Date | string, filenames2: string) {
         const docDate = moment(doc_date).format('DD MMM YYYY');
-        const result: Array<any> = await this.fjiDatabase.$queryRawUnsafe(`
+        const result: Array<any> = await this.fjiDatabase.$queryRaw`
             SELECT * FROM mgr.v_ar_ref_water_web
-            WHERE debtor_acct = '${debtor_acct}' 
-            and doc_date  = '${docDate}'
-        `);
+            WHERE debtor_acct = ${debtor_acct} 
+            -- and doc_date  = ${docDate}
+            AND read_date = ${read_date}
+        `
 
         const doc = new PDFDocument({ margin: 0, size: 'a4', bufferPages: true });
 
@@ -1078,13 +1079,14 @@ export class PdfgenerateService {
 
     }
 
-    async generateReferenceE(doc_no: string, debtor_acct: string, doc_date: Date | string, filenames2: string) {
+    async generateReferenceE(doc_no: string, debtor_acct: string, doc_date: Date | string, read_date: Date | string, filenames2: string) {
         const docDate = moment(doc_date).format('DD MMM YYYY');
-        const result: Array<any> = await this.fjiDatabase.$queryRawUnsafe(`
+        const result: Array<any> = await this.fjiDatabase.$queryRaw`
             SELECT * FROM mgr.v_ar_ref_elec_web
-            WHERE debtor_acct = '${debtor_acct}' 
-            and doc_date  = '${docDate}'
-        `);
+            WHERE debtor_acct = ${debtor_acct}
+            --AND doc_date  = '${docDate}
+            AND read_date = ${read_date}
+        `;
 
         const doc = new PDFDocument({ margin: 0, size: 'a4' });
 

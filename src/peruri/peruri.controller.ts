@@ -85,5 +85,9 @@ export class PeruriController {
   async getSaldo() {
     return await this.peruriService.checkSaldo('GQCINV')
   }
+  @Get('get-saldo-peruri')
+  async checkSaldoPemungut() {
+    return await this.peruriService.checkSaldoPos()
+  }
 
 }

@@ -450,6 +450,7 @@ export class ApiInvoiceService {
           doc_no,
           result[0].debtor_acct,
           result[0].doc_date,
+          read_date,
           filenames2
         );
         await this.pdfService.generateSummaryW(
@@ -471,6 +472,7 @@ export class ApiInvoiceService {
           doc_no,
           result[0].debtor_acct,
           result[0].doc_date,
+          read_date,
           filenames2
         );
         await this.pdfService.generateSummaryE(
