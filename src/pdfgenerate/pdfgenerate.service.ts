@@ -3175,7 +3175,13 @@ export class PdfgenerateService {
 
         if (amount === 0) return '';
 
-        const [integerPart, decimalPart] = amount.toString().split('.');
+        // Jika memiliki angka desimal, normalisasi menjadi 2 digit
+        const hasDecimal = !Number.isInteger(amount);
+        const normalizedAmount = hasDecimal
+            ? amount.toFixed(2)
+            : amount.toString();
+
+        const [integerPart, decimalPart] = normalizedAmount.split('.');
 
         let words = '';
         let i = 0;
@@ -3201,7 +3207,7 @@ export class PdfgenerateService {
 
         words = words.trim();
 
-        // Convert the decimal part if present
+        // Convert the decimal part (always 2 digits)
         if (decimalPart && parseInt(decimalPart, 10) > 0) {
             const decimalAmount = parseInt(decimalPart, 10);
             const decimalWords = this.convertChunk(decimalAmount);
